@@ -1,0 +1,18 @@
+# Materiale locale di riferimento / risorse tesi
+resources/
+
+# Artefatti e log ROS 2 / colcon
+/log/
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# Cache Python e pytest
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Artefatti PlatformIO / ESP32
+firmware_esp32/.pio/
+firmware_esp32/.vscode/

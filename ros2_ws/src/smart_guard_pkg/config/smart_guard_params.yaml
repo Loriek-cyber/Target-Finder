@@ -1,0 +1,26 @@
+smart_guard_node:
+  ros__parameters:
+    # FSM velocity & oscillation parameters
+    patrol_linear_speed: 0.20
+    ir_avoid_angular_speed: 0.80
+    follow_min_linear_speed: 0.12
+    follow_max_linear_speed: 0.45
+    follow_oscillation_amplitude: 0.25
+    follow_oscillation_freq_hz: 0.50
+
+    # MR24HPC1 energy thresholds (0-100) for proximity hold and evade
+    proximity_energy_threshold: 75
+    evade_energy_threshold: 88
+    release_hold_energy_threshold: 60
+    evade_linear_speed: -0.15
+
+    # Safety & alert timers (seconds)
+    static_timeout_sec: 10.0
+    sensor_watchdog_timeout_sec: 1.0
+    target_lost_timeout_sec: 0.0
+
+    # Control loop and RViz2 markers
+    control_rate_hz: 10.0
+    frame_id: "base_link"
+    radar_range_m: 5.0
+    radar_fov_deg: 90.0
