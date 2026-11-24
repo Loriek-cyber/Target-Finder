@@ -16,3 +16,4 @@ ros2_ws/log/
 # Artefatti PlatformIO / ESP32
 firmware_esp32/.pio/
 firmware_esp32/.vscode/
+start.md
