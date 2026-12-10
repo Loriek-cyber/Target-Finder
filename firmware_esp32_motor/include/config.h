@@ -1,20 +1,9 @@
 #pragma once
 
 #include <Arduino.h>
-#include <IPAddress.h>
 #include <cstdint>
 
 namespace smart_guard {
-
-// -----------------------------------------------------------------------------
-// Wi-Fi & micro-ROS Agent Network Settings
-// TODO: Aggiornare SSID, password e IP del PC dove gira `micro_ros_agent`.
-// -----------------------------------------------------------------------------
-constexpr char WIFI_SSID[] = "YOUR_WIFI_SSID";
-constexpr char WIFI_PASSWORD[] = "YOUR_WIFI_PASSWORD";
-inline const IPAddress AGENT_IP(192, 168, 1, 100);
-constexpr size_t AGENT_PORT = 8888;
-constexpr char ROS_NODE_NAME[] = "esp32_smart_guard";
 
 // -----------------------------------------------------------------------------
 // Peripherals Pinout (ESP32-S 38-pin LAFVIN)
@@ -30,17 +19,25 @@ constexpr uint8_t OLED_I2C_ADDR = 0x3C;
 constexpr uint8_t OLED_WIDTH = 128;
 constexpr uint8_t OLED_HEIGHT = 64;
 
+// Sensore temperatura/umidita' DHT11 (modulo 3-pin con pull-up integrata)
+constexpr uint8_t PIN_DHT11 = 4;                // D4 (libero con i motori su TX2/D5/D18/D19)
+constexpr uint32_t DHT_READ_PERIOD_MS = 2000;   // Intervallo minimo di campionamento DHT11
+
 // Indicatori e controllo locale
-constexpr uint8_t PIN_STATUS_LED = 32;   // D32
-constexpr uint8_t PIN_BUZZER = 33;       // D33
+// Nota: disabilitati (-1) perche' GPIO32 e GPIO33 sono attualmente cablati sui motori.
+constexpr int8_t PIN_STATUS_LED = -1;
+constexpr int8_t PIN_BUZZER = -1;
 constexpr uint8_t PIN_MODE_BUTTON = 4;   // D4 (INPUT_PULLUP, attivo LOW)
 constexpr uint32_t BUTTON_DEBOUNCE_MS = 50;
 
+// Test singolo motorino (coppia D18/D19: nessun conflitto con OLED D21/D22 o DHT11 D5)
+constexpr uint8_t TEST_MOTOR_PIN_FWD = 18;    // D18 - impulso avanti
+constexpr uint8_t TEST_MOTOR_PIN_REV = 19;    // D19 - impulso indietro
+constexpr uint32_t TEST_MOTOR_PULSE_MS = 1500; // Durata impulso / pausa (ms)
+
 // -----------------------------------------------------------------------------
 // Radar UART2 (Seeed Studio MR24HPC1 @ 115200 bps)
-// TODO: Verificare i pin RX/TX in base al cablaggio definitivo ESP32 <-> MR24HPC1
-// (MR24HPC1 TX -> ESP32 RADAR_RX_PIN, MR24HPC1 RX -> ESP32 RADAR_TX_PIN).
-// Nota: MR24HPC1 richiede alimentazione a 5V; verificare compatibilita' livelli UART (3.3V).
+// (MR24HPC1 TX -> ESP32 RADAR_RX_PIN, MR24HPC1 RX -> ESP32 RADAR_TX_PIN)
 // -----------------------------------------------------------------------------
 constexpr uint8_t RADAR_RX_PIN = 16;  // UART2 RX (GPIO16 / RX2)
 constexpr uint8_t RADAR_TX_PIN = 17;  // UART2 TX (GPIO17 / TX2)
@@ -48,10 +45,8 @@ constexpr uint32_t RADAR_BAUDRATE = 115200;
 
 // -----------------------------------------------------------------------------
 // Motor Control 8-Pin Parametric Abstraction
-// TODO: Sostituire i GPIO segnaposto qui sotto con la mappatura esatta degli 8 pin
-// della scheda driver/macchinina mobile una volta completato il cablaggio.
 // I default seguenti evitano i pin di boot critici (0, 2, 12, 15), flash (6..11),
-// input-only (34..39) e le periferiche gia' assegnate (4, 16, 17, 21, 22, 32, 33).
+// input-only (34..39) e le periferiche gia' assegnate (4, 5, 16, 17, 21, 22, 32, 33).
 // -----------------------------------------------------------------------------
 struct MotorPinMap {
   // Lato sinistro: coppia di pin per ruota anteriore sinistra (FL) e posteriore sinistra (RL)
@@ -72,14 +67,14 @@ struct MotorPinMap {
 };
 
 constexpr MotorPinMap MOTOR_PINS = {
-    /* fl_in1 */ 25,
-    /* fl_in2 */ 26,
-    /* rl_in1 */ 27,
-    /* rl_in2 */ 14,
-    /* fr_in1 */ 13,
-    /* fr_in2 */ 18,
-    /* rr_in1 */ 19,
-    /* rr_in2 */ 23,
+    /* fl_in1 */ 5,   // D5  - Anteriore Sinistra Avanti
+    /* fl_in2 */ 17,  // TX2 - Anteriore Sinistra Indietro
+    /* rl_in1 */ 18,  // D18 - Posteriore Sinistra Avanti
+    /* rl_in2 */ 19,  // D19 - Posteriore Sinistra Indietro
+    /* fr_in1 */ 14,  // D14 - Anteriore Destra Avanti
+    /* fr_in2 */ 27,  // D27 - Anteriore Destra Indietro
+    /* rr_in1 */ 25,  // D25 - Posteriore Destra Avanti
+    /* rr_in2 */ 26,  // D26 - Posteriore Destra Indietro
     /* invert_left  */ false,
     /* invert_right */ false,
 };
@@ -93,8 +88,8 @@ constexpr float MAX_LINEAR_SPEED_MPS = 0.50f;
 constexpr float MAX_ANGULAR_SPEED_RADPS = 1.50f;
 constexpr uint32_t CMD_VEL_WATCHDOG_MS = 500;
 
-// Frequenze loop & pubblicazione telemetria
-constexpr uint32_t RADAR_PUBLISH_PERIOD_MS = 100;  // 10 Hz
-constexpr uint32_t UI_REFRESH_PERIOD_MS = 150;     // ~6.6 Hz OLED/LED/Buzzer
+// Frequenze loop & telemetria seriale
+constexpr uint32_t UI_REFRESH_PERIOD_MS = 200;     // 5 Hz OLED/LED/Buzzer
+constexpr uint32_t SERIAL_LOG_PERIOD_MS = 2000;    // Log seriale ogni 2 s
 
 }  // namespace smart_guard
