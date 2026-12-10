@@ -1,19 +1,30 @@
 """Pure Python scenario generator and CLI command parser for radar_simulator_node."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable, List, Tuple
 
 from smart_guard_pkg.fsm import (
-    DIR_APPROACHING,
-    DIR_MOVING_AWAY,
-    DIR_NONE,
+    BREATH_NONE,
+    BREATH_NORMAL,
+    ChassisStatus,
     PRESENCE_MOVING,
     PRESENCE_NONE,
     PRESENCE_STATIC,
     RadarReading,
+    TREND_APPROACHING,
+    TREND_MOVING_AWAY,
+    TREND_NONE,
 )
 
 SCENARIO_DURATION_SEC = 35.0
+
+
+@dataclass(frozen=True)
+class SimSample:
+    """Combined simulated radar + chassis sample."""
+
+    radar: RadarReading = RadarReading()
+    chassis: ChassisStatus = ChassisStatus()
 
 
 @dataclass(frozen=True)
@@ -24,17 +35,23 @@ class ScenarioPhase:
     end_sec: float
     name: str
     expected_fsm: str
-    reading_fn: Callable[[float], RadarReading]
+    sample_fn: Callable[[float], SimSample]
 
 
-def _approach_ramp(t: float) -> RadarReading:
+def _approach_ramp(t: float) -> SimSample:
     progress = max(0.0, min(1.0, (t - 8.0) / 6.0))
-    energy = int(round(35 + 35 * progress))
-    return RadarReading(
-        presence_state=PRESENCE_MOVING,
-        movement_energy=energy,
-        direction=DIR_APPROACHING,
-        ir_obstacle=False,
+    body_sign = round(15.0 + 33.0 * progress, 2)
+    return SimSample(
+        radar=RadarReading(
+            presence_state=PRESENCE_MOVING,
+            proximity_trend=TREND_APPROACHING,
+            heart_rate_bpm=76,
+            breathing_rate_rpm=16,
+            breathing_status=BREATH_NORMAL,
+            body_sign=body_sign,
+            sensor_online=True,
+        ),
+        chassis=ChassisStatus(ir_obstacle=False),
     )
 
 
@@ -42,16 +59,38 @@ SCRIPTED_PHASES: List[ScenarioPhase] = [
     ScenarioPhase(
         0.0,
         5.0,
-        "patrol_clear",
-        "PATROL (forward cruise)",
-        lambda _t: RadarReading(PRESENCE_NONE, 0, DIR_NONE, False),
+        "search_scan",
+        "SEARCH (rotating in place to scan)",
+        lambda _t: SimSample(
+            radar=RadarReading(
+                presence_state=PRESENCE_NONE,
+                proximity_trend=TREND_NONE,
+                heart_rate_bpm=0,
+                breathing_rate_rpm=0,
+                breathing_status=BREATH_NONE,
+                body_sign=0.0,
+                sensor_online=True,
+            ),
+            chassis=ChassisStatus(ir_obstacle=False),
+        ),
     ),
     ScenarioPhase(
         5.0,
         8.0,
         "ir_obstacle",
-        "PATROL (IR obstacle rotation)",
-        lambda _t: RadarReading(PRESENCE_NONE, 0, DIR_NONE, True),
+        "SEARCH (IR obstacle rotate)",
+        lambda _t: SimSample(
+            radar=RadarReading(
+                presence_state=PRESENCE_NONE,
+                proximity_trend=TREND_NONE,
+                heart_rate_bpm=0,
+                breathing_rate_rpm=0,
+                breathing_status=BREATH_NONE,
+                body_sign=0.0,
+                sensor_online=True,
+            ),
+            chassis=ChassisStatus(ir_obstacle=True),
+        ),
     ),
     ScenarioPhase(
         8.0,
@@ -65,36 +104,80 @@ SCRIPTED_PHASES: List[ScenarioPhase] = [
         16.5,
         "proximity_hold",
         "HOLD_DISTANCE (target within proximity)",
-        lambda _t: RadarReading(PRESENCE_MOVING, 80, DIR_APPROACHING, False),
+        lambda _t: SimSample(
+            radar=RadarReading(
+                presence_state=PRESENCE_MOVING,
+                proximity_trend=TREND_APPROACHING,
+                heart_rate_bpm=78,
+                breathing_rate_rpm=17,
+                breathing_status=BREATH_NORMAL,
+                body_sign=62.0,
+                sensor_online=True,
+            ),
+            chassis=ChassisStatus(ir_obstacle=False),
+        ),
     ),
     ScenarioPhase(
         16.5,
         18.0,
         "too_close_evade",
         "EVADE (target too close)",
-        lambda _t: RadarReading(PRESENCE_MOVING, 92, DIR_APPROACHING, False),
+        lambda _t: SimSample(
+            radar=RadarReading(
+                presence_state=PRESENCE_MOVING,
+                proximity_trend=TREND_APPROACHING,
+                heart_rate_bpm=82,
+                breathing_rate_rpm=18,
+                breathing_status=BREATH_NORMAL,
+                body_sign=88.0,
+                sensor_online=True,
+            ),
+            chassis=ChassisStatus(ir_obstacle=False),
+        ),
     ),
     ScenarioPhase(
         18.0,
         30.0,
         "static_to_alert",
         "HOLD_DISTANCE -> STATIC_ALERT (after 10s static)",
-        lambda _t: RadarReading(PRESENCE_STATIC, 3, DIR_NONE, False),
+        lambda _t: SimSample(
+            radar=RadarReading(
+                presence_state=PRESENCE_STATIC,
+                proximity_trend=TREND_NONE,
+                heart_rate_bpm=68,
+                breathing_rate_rpm=14,
+                breathing_status=BREATH_NORMAL,
+                body_sign=1.5,
+                sensor_online=True,
+            ),
+            chassis=ChassisStatus(ir_obstacle=False),
+        ),
     ),
     ScenarioPhase(
         30.0,
         35.0,
-        "return_to_patrol",
-        "PATROL (target cleared)",
-        lambda _t: RadarReading(PRESENCE_NONE, 0, DIR_NONE, False),
+        "return_to_search",
+        "SEARCH (target cleared, rotating in probable direction)",
+        lambda _t: SimSample(
+            radar=RadarReading(
+                presence_state=PRESENCE_NONE,
+                proximity_trend=TREND_NONE,
+                heart_rate_bpm=0,
+                breathing_rate_rpm=0,
+                breathing_status=BREATH_NONE,
+                body_sign=0.0,
+                sensor_online=True,
+            ),
+            chassis=ChassisStatus(ir_obstacle=False),
+        ),
     ),
 ]
 
 
 def evaluate_scripted_scenario(
     elapsed_sec: float, loop: bool = False
-) -> Tuple[RadarReading, str, str, bool]:
-    """Return `(reading, phase_name, expected_fsm, completed)` for `elapsed_sec`."""
+) -> Tuple[SimSample, str, str, bool]:
+    """Return `(sample, phase_name, expected_fsm, completed)` for `elapsed_sec`."""
     t = max(0.0, float(elapsed_sec))
     if loop:
         t = t % SCENARIO_DURATION_SEC
@@ -103,20 +186,26 @@ def evaluate_scripted_scenario(
         completed = t >= SCENARIO_DURATION_SEC
         if completed:
             return (
-                RadarReading(PRESENCE_NONE, 0, DIR_NONE, False),
-                "return_to_patrol",
-                "PATROL (completed)",
+                SimSample(
+                    radar=RadarReading(presence_state=PRESENCE_NONE, sensor_online=True),
+                    chassis=ChassisStatus(ir_obstacle=False),
+                ),
+                "return_to_search",
+                "SEARCH (completed)",
                 True,
             )
 
     for phase in SCRIPTED_PHASES:
         if phase.start_sec <= t < phase.end_sec:
-            return (phase.reading_fn(t), phase.name, phase.expected_fsm, completed)
+            return (phase.sample_fn(t), phase.name, phase.expected_fsm, completed)
 
     return (
-        RadarReading(PRESENCE_NONE, 0, DIR_NONE, False),
-        "return_to_patrol",
-        "PATROL",
+        SimSample(
+            radar=RadarReading(presence_state=PRESENCE_NONE, sensor_online=True),
+            chassis=ChassisStatus(ir_obstacle=False),
+        ),
+        "return_to_search",
+        "SEARCH",
         completed,
     )
 
@@ -125,9 +214,10 @@ def interactive_help_text() -> str:
     """Return CLI usage instructions for interactive mode."""
     return (
         "Commands: '0' (none) | '1' (static) | '2' (moving) | "
-        "'e <0-100>' (energy) | 'd <-1|0|1|away|none|approach>' (direction) | "
-        "'ir [0|1]' (toggle/set IR) | 'set <p> <e> <d> <ir>' | "
-        "'s' (status) | 'h' (help) | 'q' (quit)"
+        "'b <0-100>' (body_sign) | 'd <-1|0|1|away|none|approach>' (proximity_trend) | "
+        "'hr <0-220>' (heart_rate) | 'br <0-60>' (breathing_rate) | "
+        "'ir [0|1]' (toggle/set IR) | 'online [0|1]' (radar online) | "
+        "'set <p> <body_sign> <trend> <hr> <br> <ir>' | 's' (status) | 'h' (help) | 'q' (quit)"
     )
 
 
@@ -140,35 +230,39 @@ def _parse_bool_token(token: str) -> bool:
     raise ValueError(f"Invalid boolean value: {token}")
 
 
-def _parse_direction_token(token: str) -> int:
+def _parse_trend_token(token: str) -> int:
     low = token.lower()
     mapping = {
-        "-1": DIR_MOVING_AWAY,
-        "away": DIR_MOVING_AWAY,
-        "moving_away": DIR_MOVING_AWAY,
-        "0": DIR_NONE,
-        "none": DIR_NONE,
-        "1": DIR_APPROACHING,
-        "+1": DIR_APPROACHING,
-        "approach": DIR_APPROACHING,
-        "approaching": DIR_APPROACHING,
+        "-1": TREND_MOVING_AWAY,
+        "away": TREND_MOVING_AWAY,
+        "moving_away": TREND_MOVING_AWAY,
+        "0": TREND_NONE,
+        "none": TREND_NONE,
+        "1": TREND_APPROACHING,
+        "+1": TREND_APPROACHING,
+        "approach": TREND_APPROACHING,
+        "approaching": TREND_APPROACHING,
     }
     if low not in mapping:
-        raise ValueError(f"Invalid direction: {token}")
+        raise ValueError(f"Invalid proximity trend: {token}")
     return mapping[low]
 
 
-def _format_status(reading: RadarReading) -> str:
+def _format_status(sample: SimSample) -> str:
+    r = sample.radar
+    c = sample.chassis
     return (
-        f"presence={reading.presence_state}, energy={reading.movement_energy}, "
-        f"direction={reading.direction}, ir_obstacle={reading.ir_obstacle}"
+        f"presence={r.presence_state}, body_sign={r.body_sign:.1f}, "
+        f"trend={r.proximity_trend}, hr={r.heart_rate_bpm}, "
+        f"br={r.breathing_rate_rpm}, online={r.sensor_online}, "
+        f"ir_obstacle={c.ir_obstacle}"
     )
 
 
 def parse_interactive_command(
-    line: str, current: RadarReading
-) -> Tuple[RadarReading, str, bool]:
-    """Parse one CLI line and return `(new_reading, feedback, should_quit)`."""
+    line: str, current: SimSample
+) -> Tuple[SimSample, str, bool]:
+    """Parse one CLI line and return `(new_sample, feedback, should_quit)`."""
     tokens = line.strip().split()
     if not tokens:
         return (current, "", False)
@@ -185,70 +279,163 @@ def parse_interactive_command(
         return (current, f"Current state: {_format_status(current)}", False)
 
     if cmd == "0" and len(tokens) == 1:
-        updated = RadarReading(PRESENCE_NONE, 0, DIR_NONE, current.ir_obstacle)
-        return (updated, f"Updated -> {_format_status(updated)}", False)
-
-    if cmd == "1" and len(tokens) == 1:
-        energy = current.movement_energy if 1 <= current.movement_energy <= 5 else 3
-        updated = RadarReading(PRESENCE_STATIC, energy, DIR_NONE, current.ir_obstacle)
-        return (updated, f"Updated -> {_format_status(updated)}", False)
-
-    if cmd == "2" and len(tokens) == 1:
-        energy = current.movement_energy if current.movement_energy >= 15 else 45
-        updated = RadarReading(
-            PRESENCE_MOVING, energy, current.direction, current.ir_obstacle
+        updated = SimSample(
+            radar=replace(
+                current.radar,
+                presence_state=PRESENCE_NONE,
+                proximity_trend=TREND_NONE,
+                heart_rate_bpm=0,
+                breathing_rate_rpm=0,
+                breathing_status=BREATH_NONE,
+                body_sign=0.0,
+            ),
+            chassis=current.chassis,
         )
         return (updated, f"Updated -> {_format_status(updated)}", False)
 
-    if cmd == "e" and len(tokens) == 2:
+    if cmd == "1" and len(tokens) == 1:
+        sign = current.radar.body_sign if 0.5 <= current.radar.body_sign <= 5.0 else 1.5
+        hr = current.radar.heart_rate_bpm if current.radar.heart_rate_bpm > 0 else 72
+        br = current.radar.breathing_rate_rpm if current.radar.breathing_rate_rpm > 0 else 15
+        updated = SimSample(
+            radar=replace(
+                current.radar,
+                presence_state=PRESENCE_STATIC,
+                proximity_trend=TREND_NONE,
+                heart_rate_bpm=hr,
+                breathing_rate_rpm=br,
+                breathing_status=BREATH_NORMAL,
+                body_sign=sign,
+            ),
+            chassis=current.chassis,
+        )
+        return (updated, f"Updated -> {_format_status(updated)}", False)
+
+    if cmd == "2" and len(tokens) == 1:
+        sign = current.radar.body_sign if current.radar.body_sign >= 10.0 else 25.0
+        hr = current.radar.heart_rate_bpm if current.radar.heart_rate_bpm > 0 else 78
+        br = current.radar.breathing_rate_rpm if current.radar.breathing_rate_rpm > 0 else 16
+        updated = SimSample(
+            radar=replace(
+                current.radar,
+                presence_state=PRESENCE_MOVING,
+                heart_rate_bpm=hr,
+                breathing_rate_rpm=br,
+                breathing_status=BREATH_NORMAL,
+                body_sign=sign,
+            ),
+            chassis=current.chassis,
+        )
+        return (updated, f"Updated -> {_format_status(updated)}", False)
+
+    if cmd in ("b", "e") and len(tokens) == 2:
         try:
-            energy = int(tokens[1])
+            sign = float(tokens[1])
         except ValueError:
-            return (current, f"Invalid energy '{tokens[1]}' (expected 0-100).", False)
-        if not 0 <= energy <= 100:
-            return (current, "Energy must be between 0 and 100.", False)
-        updated = RadarReading(
-            current.presence_state, energy, current.direction, current.ir_obstacle
+            return (current, f"Invalid body_sign '{tokens[1]}' (expected 0-100).", False)
+        if not 0.0 <= sign <= 100.0:
+            return (current, "body_sign must be between 0 and 100.", False)
+        updated = SimSample(
+            radar=replace(current.radar, body_sign=sign),
+            chassis=current.chassis,
         )
         return (updated, f"Updated -> {_format_status(updated)}", False)
 
     if cmd == "d" and len(tokens) == 2:
         try:
-            direction = _parse_direction_token(tokens[1])
+            trend = _parse_trend_token(tokens[1])
         except ValueError as exc:
             return (current, str(exc), False)
-        updated = RadarReading(
-            current.presence_state, current.movement_energy, direction, current.ir_obstacle
+        updated = SimSample(
+            radar=replace(current.radar, proximity_trend=trend),
+            chassis=current.chassis,
+        )
+        return (updated, f"Updated -> {_format_status(updated)}", False)
+
+    if cmd == "hr" and len(tokens) == 2:
+        try:
+            hr = int(tokens[1])
+        except ValueError:
+            return (current, f"Invalid heart_rate '{tokens[1]}' (expected 0-220).", False)
+        if not 0 <= hr <= 220:
+            return (current, "Heart rate must be between 0 and 220 bpm.", False)
+        updated = SimSample(
+            radar=replace(current.radar, heart_rate_bpm=hr),
+            chassis=current.chassis,
+        )
+        return (updated, f"Updated -> {_format_status(updated)}", False)
+
+    if cmd == "br" and len(tokens) == 2:
+        try:
+            br = int(tokens[1])
+        except ValueError:
+            return (current, f"Invalid breathing_rate '{tokens[1]}' (expected 0-60).", False)
+        if not 0 <= br <= 60:
+            return (current, "Breathing rate must be between 0 and 60 rpm.", False)
+        updated = SimSample(
+            radar=replace(current.radar, breathing_rate_rpm=br),
+            chassis=current.chassis,
         )
         return (updated, f"Updated -> {_format_status(updated)}", False)
 
     if cmd == "ir" and len(tokens) in (1, 2):
         try:
             ir_val = (
-                (not current.ir_obstacle)
+                (not current.chassis.ir_obstacle)
                 if len(tokens) == 1
                 else _parse_bool_token(tokens[1])
             )
         except ValueError as exc:
             return (current, str(exc), False)
-        updated = RadarReading(
-            current.presence_state, current.movement_energy, current.direction, ir_val
+        updated = SimSample(
+            radar=current.radar,
+            chassis=replace(current.chassis, ir_obstacle=ir_val),
         )
         return (updated, f"Updated -> {_format_status(updated)}", False)
 
-    if cmd == "set" and len(tokens) == 5:
+    if cmd == "online" and len(tokens) in (1, 2):
+        try:
+            online_val = (
+                (not current.radar.sensor_online)
+                if len(tokens) == 1
+                else _parse_bool_token(tokens[1])
+            )
+        except ValueError as exc:
+            return (current, str(exc), False)
+        updated = SimSample(
+            radar=replace(current.radar, sensor_online=online_val),
+            chassis=current.chassis,
+        )
+        return (updated, f"Updated -> {_format_status(updated)}", False)
+
+    if cmd == "set" and len(tokens) == 7:
         try:
             presence = int(tokens[1])
-            energy = int(tokens[2])
-            direction = _parse_direction_token(tokens[3])
-            ir_val = _parse_bool_token(tokens[4])
+            sign = float(tokens[2])
+            trend = _parse_trend_token(tokens[3])
+            hr = int(tokens[4])
+            br = int(tokens[5])
+            ir_val = _parse_bool_token(tokens[6])
         except ValueError as exc:
             return (current, f"Invalid 'set' arguments: {exc}", False)
         if presence not in (PRESENCE_NONE, PRESENCE_STATIC, PRESENCE_MOVING):
             return (current, "Presence must be 0, 1, or 2.", False)
-        if not 0 <= energy <= 100:
-            return (current, "Energy must be between 0 and 100.", False)
-        updated = RadarReading(presence, energy, direction, ir_val)
+        if not 0.0 <= sign <= 100.0:
+            return (current, "body_sign must be between 0 and 100.", False)
+        if not 0 <= hr <= 220 or not 0 <= br <= 60:
+            return (current, "HR must be 0-220 and BR must be 0-60.", False)
+        updated = SimSample(
+            radar=replace(
+                current.radar,
+                presence_state=presence,
+                proximity_trend=trend,
+                heart_rate_bpm=hr,
+                breathing_rate_rpm=br,
+                breathing_status=BREATH_NORMAL if br > 0 else BREATH_NONE,
+                body_sign=sign,
+            ),
+            chassis=replace(current.chassis, ir_obstacle=ir_val),
+        )
         return (updated, f"Updated -> {_format_status(updated)}", False)
 
     return (

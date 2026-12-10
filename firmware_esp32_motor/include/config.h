@@ -6,90 +6,90 @@
 namespace smart_guard {
 
 // -----------------------------------------------------------------------------
-// Peripherals Pinout (ESP32-S 38-pin LAFVIN)
+// Wi-Fi & micro-ROS Agent Configuration (UDP)
 // -----------------------------------------------------------------------------
-// Sensore ostacoli IR digitale (D34, attivo LOW; GPIO34 e' input-only senza pull-up interno)
-constexpr uint8_t PIN_IR_OBSTACLE = 34;
+constexpr char WIFI_SSID[] = "S23 di Arjel";
+constexpr char WIFI_PASS[] = "123456789";
+
+// IP address of the PC running micro_ros_agent (udp4 --port 8888)
+constexpr uint8_t AGENT_IP_0 = 10;
+constexpr uint8_t AGENT_IP_1 = 108;
+constexpr uint8_t AGENT_IP_2 = 108;
+constexpr uint8_t AGENT_IP_3 = 201;
+constexpr uint16_t AGENT_PORT = 8888;
+
+// micro-ROS node, topics & services (matching ros2_ws/src/guard_interfaces contract)
+constexpr char NODE_NAME[] = "esp32_motor_node";
+constexpr char TOPIC_CMD_VEL[] = "/cmd_vel";
+constexpr char TOPIC_FSM_STATE[] = "/guard/fsm_state";
+constexpr char TOPIC_MOTOR_STATUS[] = "/motor/status";
+constexpr char SRV_EMERGENCY_STOP[] = "/motor/emergency_stop";
+constexpr char SRV_SET_ENABLED[] = "/motor/set_enabled";
+
+// -----------------------------------------------------------------------------
+// Verified 4-Wheel Mecanum Pinout (ESP32-S 38-pin)
+// First pin = FORWARD, second pin = REVERSE, followed by LEDC PWM channels.
+// Reserved motor GPIOs: {5, 14, 17, 18, 19, 25, 26, 27}
+// -----------------------------------------------------------------------------
+struct WheelPins {
+  uint8_t fwd;
+  uint8_t rev;
+  uint8_t ch_fwd;
+  uint8_t ch_rev;
+};
+
+constexpr WheelPins WHEEL_FL = {5, 17, 0, 1};   // Front-Left:  D5 fwd, TX2 (GPIO17) rev
+constexpr WheelPins WHEEL_FR = {14, 27, 2, 3};  // Front-Right: D14 fwd, D27 rev
+constexpr WheelPins WHEEL_RL = {18, 19, 4, 5};  // Rear-Left:   D18 fwd, D19 rev
+constexpr WheelPins WHEEL_RR = {25, 26, 6, 7};  // Rear-Right:  D25 fwd, D26 rev
+
+constexpr bool MOTOR_INVERT_LEFT = false;
+constexpr bool MOTOR_INVERT_RIGHT = false;
+
+// Verified PWM & Mecanum safety parameters
+constexpr uint32_t MOTOR_PWM_FREQ_HZ = 2000;  // 2 kHz: compatible with DC motor drivers
+constexpr uint8_t MOTOR_PWM_RES_BITS = 8;     // 0..255
+constexpr uint8_t MOTOR_PWM_MAX_DUTY = 255;
+constexpr float MOTOR_DEADZONE = 0.08f;
+
+constexpr float MAX_LINEAR_X_MPS = 0.50f;
+constexpr float MAX_LINEAR_Y_MPS = 0.50f;
+constexpr float MAX_ANGULAR_Z_RADPS = 1.50f;
+constexpr uint32_t CMD_VEL_WATCHDOG_MS = 500;
+
+// -----------------------------------------------------------------------------
+// Peripherals Pinout (ZERO overlap with motor pins {5,14,17,18,19,25,26,27})
+// Set any optional peripheral pin to -1 to disable it.
+// -----------------------------------------------------------------------------
+// Digital IR obstacle sensor (GPIO34 is input-only without internal pull-up; active LOW)
+constexpr int8_t PIN_IR_OBSTACLE = 34;
 constexpr uint8_t IR_OBSTACLE_ACTIVE_LEVEL = LOW;
 
-// Display OLED I2C 0.96" SSD1306 (128x64)
+// SSD1306 0.96" I2C OLED display (128x64)
 constexpr uint8_t PIN_OLED_SDA = 21;  // D21
 constexpr uint8_t PIN_OLED_SCL = 22;  // D22
 constexpr uint8_t OLED_I2C_ADDR = 0x3C;
 constexpr uint8_t OLED_WIDTH = 128;
 constexpr uint8_t OLED_HEIGHT = 64;
 
-// Sensore temperatura/umidita' DHT11 (modulo 3-pin con pull-up integrata)
-constexpr uint8_t PIN_DHT11 = 4;                // D4 (libero con i motori su TX2/D5/D18/D19)
-constexpr uint32_t DHT_READ_PERIOD_MS = 2000;   // Intervallo minimo di campionamento DHT11
-
-// Indicatori e controllo locale
-// Nota: disabilitati (-1) perche' GPIO32 e GPIO33 sono attualmente cablati sui motori.
-constexpr int8_t PIN_STATUS_LED = -1;
-constexpr int8_t PIN_BUZZER = -1;
-constexpr uint8_t PIN_MODE_BUTTON = 4;   // D4 (INPUT_PULLUP, attivo LOW)
+// Local physical standby/auto mode button (D4, INPUT_PULLUP, active LOW)
+constexpr int8_t PIN_MODE_BUTTON = 4;
 constexpr uint32_t BUTTON_DEBOUNCE_MS = 50;
 
-// Test singolo motorino (coppia D18/D19: nessun conflitto con OLED D21/D22 o DHT11 D5)
-constexpr uint8_t TEST_MOTOR_PIN_FWD = 18;    // D18 - impulso avanti
-constexpr uint8_t TEST_MOTOR_PIN_REV = 19;    // D19 - impulso indietro
-constexpr uint32_t TEST_MOTOR_PULSE_MS = 1500; // Durata impulso / pausa (ms)
+// DHT11 temperature/humidity sensor (moved from D4 to D23 to avoid conflict with mode button)
+constexpr int8_t PIN_DHT11 = 23;
+constexpr uint32_t DHT_READ_PERIOD_MS = 2000;
+
+// Optional status LED & buzzer (disabled by default; GPIO32/GPIO33 are free if wired)
+constexpr int8_t PIN_STATUS_LED = -1;
+constexpr int8_t PIN_BUZZER = -1;
 
 // -----------------------------------------------------------------------------
-// Radar UART2 (Seeed Studio MR24HPC1 @ 115200 bps)
-// (MR24HPC1 TX -> ESP32 RADAR_RX_PIN, MR24HPC1 RX -> ESP32 RADAR_TX_PIN)
+// Timing Periods (ms)
 // -----------------------------------------------------------------------------
-constexpr uint8_t RADAR_RX_PIN = 16;  // UART2 RX (GPIO16 / RX2)
-constexpr uint8_t RADAR_TX_PIN = 17;  // UART2 TX (GPIO17 / TX2)
-constexpr uint32_t RADAR_BAUDRATE = 115200;
-
-// -----------------------------------------------------------------------------
-// Motor Control 8-Pin Parametric Abstraction
-// I default seguenti evitano i pin di boot critici (0, 2, 12, 15), flash (6..11),
-// input-only (34..39) e le periferiche gia' assegnate (4, 5, 16, 17, 21, 22, 32, 33).
-// -----------------------------------------------------------------------------
-struct MotorPinMap {
-  // Lato sinistro: coppia di pin per ruota anteriore sinistra (FL) e posteriore sinistra (RL)
-  uint8_t fl_in1;
-  uint8_t fl_in2;
-  uint8_t rl_in1;
-  uint8_t rl_in2;
-
-  // Lato destro: coppia di pin per ruota anteriore destra (FR) e posteriore destra (RR)
-  uint8_t fr_in1;
-  uint8_t fr_in2;
-  uint8_t rr_in1;
-  uint8_t rr_in2;
-
-  // Flag inversione polarita' lato sinistro/destro (utile se un motore gira al contrario)
-  bool invert_left;
-  bool invert_right;
-};
-
-constexpr MotorPinMap MOTOR_PINS = {
-    /* fl_in1 */ 5,   // D5  - Anteriore Sinistra Avanti
-    /* fl_in2 */ 17,  // TX2 - Anteriore Sinistra Indietro
-    /* rl_in1 */ 18,  // D18 - Posteriore Sinistra Avanti
-    /* rl_in2 */ 19,  // D19 - Posteriore Sinistra Indietro
-    /* fr_in1 */ 14,  // D14 - Anteriore Destra Avanti
-    /* fr_in2 */ 27,  // D27 - Anteriore Destra Indietro
-    /* rr_in1 */ 25,  // D25 - Posteriore Destra Avanti
-    /* rr_in2 */ 26,  // D26 - Posteriore Destra Indietro
-    /* invert_left  */ false,
-    /* invert_right */ false,
-};
-
-// Parametri PWM & cinematica differenziale + Watchdog di sicurezza
-constexpr uint32_t MOTOR_PWM_FREQ_HZ = 20000;
-constexpr uint8_t MOTOR_PWM_RES_BITS = 8;
-constexpr uint8_t MOTOR_PWM_MAX_DUTY = 255;
-
-constexpr float MAX_LINEAR_SPEED_MPS = 0.50f;
-constexpr float MAX_ANGULAR_SPEED_RADPS = 1.50f;
-constexpr uint32_t CMD_VEL_WATCHDOG_MS = 500;
-
-// Frequenze loop & telemetria seriale
-constexpr uint32_t UI_REFRESH_PERIOD_MS = 200;     // 5 Hz OLED/LED/Buzzer
-constexpr uint32_t SERIAL_LOG_PERIOD_MS = 2000;    // Log seriale ogni 2 s
+constexpr uint32_t STATUS_PUBLISH_PERIOD_MS = 100;   // 10 Hz /motor/status
+constexpr uint32_t UI_REFRESH_PERIOD_MS = 200;       // 5 Hz OLED/LED/Buzzer
+constexpr uint32_t AGENT_PING_WAIT_MS = 500;         // Ping interval while waiting for agent
+constexpr uint32_t AGENT_PING_CONNECTED_MS = 2000;   // Keepalive ping interval when connected
 
 }  // namespace smart_guard

@@ -2,8 +2,8 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>smart_guard_pkg</name>
-  <version>0.1.0</version>
-  <description>Smart Guard FSM controller, RViz2 visualizer, and MR24HPC1 radar simulator.</description>
+  <version>0.2.0</version>
+  <description>PC-side Smart Guard FSM controller, RViz2 visualizer, and R24BBD1 radar simulator for the dual-ESP32 micro-ROS rover.</description>
   <maintainer email="loriek@thesis.local">loriek</maintainer>
   <license>Apache-2.0</license>
 
@@ -13,6 +13,7 @@
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>std_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
   <exec_depend>visualization_msgs</exec_depend>
 
   <test_depend>python3-pytest</test_depend>

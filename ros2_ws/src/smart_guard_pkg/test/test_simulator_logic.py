@@ -9,97 +9,122 @@ import types
 import pytest
 
 from smart_guard_pkg.fsm import (
-    DIR_APPROACHING,
-    DIR_MOVING_AWAY,
-    DIR_NONE,
+    ChassisStatus,
     PRESENCE_MOVING,
     PRESENCE_NONE,
     PRESENCE_STATIC,
     RadarReading,
+    TREND_APPROACHING,
+    TREND_MOVING_AWAY,
+    TREND_NONE,
 )
 from smart_guard_pkg.simulator_logic import (
     SCENARIO_DURATION_SEC,
+    SimSample,
     evaluate_scripted_scenario,
     parse_interactive_command,
 )
 
 
 def test_scripted_scenario_phases_and_loop():
-    r0, phase0, _, done0 = evaluate_scripted_scenario(0.5, loop=False)
-    assert phase0 == "patrol_clear"
-    assert r0 == RadarReading(PRESENCE_NONE, 0, DIR_NONE, False)
+    s0, phase0, _, done0 = evaluate_scripted_scenario(0.5, loop=False)
+    assert phase0 == "search_scan"
+    assert s0.radar.presence_state == PRESENCE_NONE
+    assert s0.chassis.ir_obstacle is False
     assert not done0
 
-    r_ir, phase_ir, _, _ = evaluate_scripted_scenario(6.0, loop=False)
+    s_ir, phase_ir, _, _ = evaluate_scripted_scenario(6.0, loop=False)
     assert phase_ir == "ir_obstacle"
-    assert r_ir.ir_obstacle is True
+    assert s_ir.chassis.ir_obstacle is True
 
-    r_start, phase_move, _, _ = evaluate_scripted_scenario(8.0, loop=False)
-    r_end, _, _, _ = evaluate_scripted_scenario(13.9, loop=False)
+    s_start, phase_move, _, _ = evaluate_scripted_scenario(8.0, loop=False)
+    s_end, _, _, _ = evaluate_scripted_scenario(13.9, loop=False)
     assert phase_move == "moving_approach"
-    assert r_start.presence_state == PRESENCE_MOVING
-    assert r_start.direction == DIR_APPROACHING
-    assert r_end.movement_energy > r_start.movement_energy
+    assert s_start.radar.presence_state == PRESENCE_MOVING
+    assert s_start.radar.proximity_trend == TREND_APPROACHING
+    assert s_end.radar.body_sign > s_start.radar.body_sign
 
-    r_hold, phase_hold, _, _ = evaluate_scripted_scenario(15.0, loop=False)
+    s_hold, phase_hold, _, _ = evaluate_scripted_scenario(15.0, loop=False)
     assert phase_hold == "proximity_hold"
-    assert r_hold.movement_energy == 80
+    assert s_hold.radar.body_sign == pytest.approx(62.0)
 
-    r_evade, phase_evade, _, _ = evaluate_scripted_scenario(17.0, loop=False)
+    s_evade, phase_evade, _, _ = evaluate_scripted_scenario(17.0, loop=False)
     assert phase_evade == "too_close_evade"
-    assert r_evade.movement_energy == 92
+    assert s_evade.radar.body_sign == pytest.approx(88.0)
 
-    r_static, phase_static, _, _ = evaluate_scripted_scenario(22.0, loop=False)
+    s_static, phase_static, _, _ = evaluate_scripted_scenario(22.0, loop=False)
     assert phase_static == "static_to_alert"
-    assert r_static.presence_state == PRESENCE_STATIC
+    assert s_static.radar.presence_state == PRESENCE_STATIC
+    assert s_static.radar.heart_rate_bpm > 0
 
-    r_done, phase_done, _, done_flag = evaluate_scripted_scenario(
+    s_done, phase_done, _, done_flag = evaluate_scripted_scenario(
         SCENARIO_DURATION_SEC + 2.0, loop=False
     )
     assert done_flag is True
-    assert phase_done == "return_to_patrol"
-    assert r_done.presence_state == PRESENCE_NONE
+    assert phase_done == "return_to_search"
+    assert s_done.radar.presence_state == PRESENCE_NONE
 
-    r_loop, phase_loop, _, done_loop = evaluate_scripted_scenario(
+    s_loop, phase_loop, _, done_loop = evaluate_scripted_scenario(
         SCENARIO_DURATION_SEC + 6.0, loop=True
     )
     assert done_loop is False
     assert phase_loop == "ir_obstacle"
-    assert r_loop.ir_obstacle is True
+    assert s_loop.chassis.ir_obstacle is True
 
 
 def test_interactive_command_parser():
-    cur = RadarReading(PRESENCE_NONE, 0, DIR_NONE, False)
+    cur = SimSample(
+        radar=RadarReading(presence_state=PRESENCE_NONE, sensor_online=True),
+        chassis=ChassisStatus(ir_obstacle=False),
+    )
 
     cur, _, quit_flag = parse_interactive_command("2", cur)
     assert not quit_flag
-    assert cur.presence_state == PRESENCE_MOVING
-    assert cur.movement_energy >= 15
+    assert cur.radar.presence_state == PRESENCE_MOVING
+    assert cur.radar.body_sign >= 10.0
 
-    cur, _, _ = parse_interactive_command("e 82", cur)
-    assert cur.movement_energy == 82
+    cur, _, _ = parse_interactive_command("b 64.5", cur)
+    assert cur.radar.body_sign == pytest.approx(64.5)
 
     cur, _, _ = parse_interactive_command("d approach", cur)
-    assert cur.direction == DIR_APPROACHING
+    assert cur.radar.proximity_trend == TREND_APPROACHING
 
     cur, _, _ = parse_interactive_command("d away", cur)
-    assert cur.direction == DIR_MOVING_AWAY
+    assert cur.radar.proximity_trend == TREND_MOVING_AWAY
+
+    cur, _, _ = parse_interactive_command("hr 85", cur)
+    assert cur.radar.heart_rate_bpm == 85
+
+    cur, _, _ = parse_interactive_command("br 18", cur)
+    assert cur.radar.breathing_rate_rpm == 18
 
     cur, _, _ = parse_interactive_command("ir", cur)
-    assert cur.ir_obstacle is True
+    assert cur.chassis.ir_obstacle is True
 
     cur, _, _ = parse_interactive_command("ir 0", cur)
-    assert cur.ir_obstacle is False
+    assert cur.chassis.ir_obstacle is False
+
+    cur, _, _ = parse_interactive_command("online 0", cur)
+    assert cur.radar.sensor_online is False
+
+    cur, _, _ = parse_interactive_command("online 1", cur)
+    assert cur.radar.sensor_online is True
 
     cur, _, _ = parse_interactive_command("1", cur)
-    assert cur.presence_state == PRESENCE_STATIC
+    assert cur.radar.presence_state == PRESENCE_STATIC
 
     cur, _, _ = parse_interactive_command("0", cur)
-    assert cur.presence_state == PRESENCE_NONE
-    assert cur.movement_energy == 0
+    assert cur.radar.presence_state == PRESENCE_NONE
+    assert cur.radar.body_sign == pytest.approx(0.0)
+    assert cur.radar.heart_rate_bpm == 0
 
-    cur, _, _ = parse_interactive_command("set 2 64 1 true", cur)
-    assert cur == RadarReading(PRESENCE_MOVING, 64, DIR_APPROACHING, True)
+    cur, _, _ = parse_interactive_command("set 2 52.5 1 78 16 true", cur)
+    assert cur.radar.presence_state == PRESENCE_MOVING
+    assert cur.radar.body_sign == pytest.approx(52.5)
+    assert cur.radar.proximity_trend == TREND_APPROACHING
+    assert cur.radar.heart_rate_bpm == 78
+    assert cur.radar.breathing_rate_rpm == 16
+    assert cur.chassis.ir_obstacle is True
 
     _, status_msg, _ = parse_interactive_command("s", cur)
     assert "presence=2" in status_msg
@@ -107,7 +132,7 @@ def test_interactive_command_parser():
     _, help_msg, _ = parse_interactive_command("h", cur)
     assert "Commands:" in help_msg
 
-    same, bad_msg, _ = parse_interactive_command("e 150", cur)
+    same, bad_msg, _ = parse_interactive_command("b 150", cur)
     assert same == cur
     assert "between 0 and 100" in bad_msg
 
@@ -124,7 +149,6 @@ def test_launch_file_syntax_and_description_generation(monkeypatch):
     source = launch_path.read_text(encoding="utf-8")
     ast.parse(source)
 
-    # Stub ROS launch modules so the launch file structure is tested regardless of host asyncio version
     ament_mod = types.ModuleType("ament_index_python")
     ament_pkg_mod = types.ModuleType("ament_index_python.packages")
     ament_pkg_mod.get_package_share_directory = lambda pkg: f"/tmp/{pkg}"

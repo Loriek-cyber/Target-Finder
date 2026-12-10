@@ -136,9 +136,11 @@ PORT_ARG="${3:-auto}"
 
 if [[ "$PROJECT_ARG" == "ports" || "$ACTION" == "ports" ]]; then
     print_header
-    list_ports || true
-    echo ""
-    "$PIO_BIN" device list || true
+    if list_ports; then
+        echo ""
+        echo "Dettagli PlatformIO (solo dispositivi USB/ACM):"
+        "$PIO_BIN" device list --serial | awk '/^\/dev\/tty(USB|ACM)/{p=1} /^\/dev\/ttyS/{p=0} p'
+    fi
     exit 0
 fi
 

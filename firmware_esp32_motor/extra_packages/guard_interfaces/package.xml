@@ -3,7 +3,7 @@
 <package format="3">
   <name>guard_interfaces</name>
   <version>0.1.0</version>
-  <description>Custom ROS 2 interfaces for the Smart Guard mmWave mobile robot (micro-ROS copy).</description>
+  <description>Custom ROS 2 interfaces for the Smart Guard mmWave mobile robot.</description>
   <maintainer email="loriek@thesis.local">loriek</maintainer>
   <license>Apache-2.0</license>
 

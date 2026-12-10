@@ -1,39 +1,59 @@
 #pragma once
 
 #include <cstdint>
+
 #include "config.h"
+#include "mecanum_kinematics.h"
 
 namespace smart_guard {
 
 /**
- * 8-pin differential motor controller with PWM speed control and
- * safety watchdog (automatically stops motors if /cmd_vel exceeds
- * CMD_VEL_WATCHDOG_MS without refresh).
+ * 4-wheel Mecanum motor controller for ESP32-S (8 LEDC PWM channels) wrapping
+ * MecanumSafetyCore for REP-103 Twist mixing, deadzone handling, 500 ms safety
+ * watchdog, enable/disable, and latched emergency stop.
  */
 class MotorController {
  public:
-  explicit MotorController(const MotorPinMap& pins = MOTOR_PINS);
+  explicit MotorController(
+      const WheelPins& fl = WHEEL_FL, const WheelPins& fr = WHEEL_FR,
+      const WheelPins& rl = WHEEL_RL, const WheelPins& rr = WHEEL_RR,
+      const MecanumConfig& cfg = defaultConfig());
+
+  static MecanumConfig defaultConfig();
 
   void begin();
-  void setTwist(float linear_x, float angular_z, uint32_t now_ms);
+  void setTwist(float linear_x, float linear_y, float angular_z, uint32_t now_ms);
   void updateWatchdog(uint32_t now_ms);
+
+  // Immediately stops all 4 wheels (non-latching: watchdog, disconnect, standby).
   void emergencyStop();
 
-  bool isWatchdogTripped() const { return watchdog_tripped_; }
-  float lastLinearX() const { return last_linear_x_; }
-  float lastAngularZ() const { return last_angular_z_; }
+  // Immediately stops all 4 wheels AND latches estop_active=true, motors_enabled=false.
+  void latchEmergencyStop();
+
+  // Clears estop and enables motors (true), or disables and stops motors (false).
+  void setEnabled(bool enabled);
+
+  bool motorsEnabled() const { return core_.motorsEnabled(); }
+  bool estopActive() const { return core_.estopActive(); }
+  bool isWatchdogTripped() const { return core_.isWatchdogTripped(); }
+  float lastLinearX() const { return core_.lastLinearX(); }
+  float lastLinearY() const { return core_.lastLinearY(); }
+  float lastAngularZ() const { return core_.lastAngularZ(); }
+  const WheelCommands& wheels() const { return core_.wheels(); }
 
  private:
-  void writeWheelPair(uint8_t in1_pin, uint8_t in2_pin, uint8_t ch1, uint8_t ch2,
-                      float normalized_speed);
+  void initWheel(const WheelPins& wheel);
+  void applyWheelOutputs(const WheelCommands& cmds);
+  void setWheelSpeed(const WheelPins& wheel, float normalized_speed);
   void attachPwmPin(uint8_t pin, uint8_t channel);
   void writePwmPin(uint8_t pin, uint8_t channel, uint8_t duty);
 
-  MotorPinMap pins_;
-  uint32_t last_cmd_ms_ = 0;
-  bool watchdog_tripped_ = true;
-  float last_linear_x_ = 0.0f;
-  float last_angular_z_ = 0.0f;
+  WheelPins fl_;
+  WheelPins fr_;
+  WheelPins rl_;
+  WheelPins rr_;
+  MecanumSafetyCore core_;
 };
 
 }  // namespace smart_guard

@@ -2,10 +2,9 @@
 
 #include <Adafruit_SSD1306.h>
 #include <DHT.h>
-#include <cmath>
 #include <cstdint>
+
 #include "config.h"
-#include "mr24hpc1_parser.h"
 
 namespace smart_guard {
 
@@ -14,10 +13,23 @@ enum class RobotMode : uint8_t {
   STANDBY_SAFE = 1,
 };
 
+struct UiStatusSnapshot {
+  const char* fsm_state = "INIT";
+  const char* ip_address = "0.0.0.0";
+  bool agent_connected = false;
+  bool motors_enabled = true;
+  bool estop_active = false;
+  bool watchdog_tripped = true;
+  bool ir_obstacle = false;
+};
+
 /**
- * Manages ESP32 peripherals: digital IR sensor (D34), OLED SSD1306 (D21/D22),
- * DHT11 temperature/humidity sensor (D5), status LED (D32), alarm buzzer (D33),
- * and debounced mode button (D4).
+ * Thin I/O manager for local ESP32-S chassis peripherals:
+ * - Digital IR obstacle sensor (GPIO34)
+ * - Debounced local mode button (GPIO4)
+ * - Optional DHT11 sensor (GPIO23, disabled if < 0)
+ * - I2C SSD1306 OLED display (GPIO21/GPIO22)
+ * - Optional status LED / buzzer (disabled when < 0)
  */
 class UiPeripherals {
  public:
@@ -26,23 +38,20 @@ class UiPeripherals {
   void begin();
   bool readIrObstacle() const;
   bool pollModeButton(uint32_t now_ms);
-
-  void update(uint32_t now_ms, const char* status_label, const RadarStateData& radar,
-              bool ir_obstacle);
+  void update(uint32_t now_ms, const UiStatusSnapshot& status);
 
   RobotMode mode() const { return mode_; }
   void setMode(RobotMode mode) { mode_ = mode; }
 
   bool isOledReady() const { return oled_ready_; }
   bool hasDhtReading() const { return dht_valid_; }
-  float temperatureC() const { return temperature_c_; }
-  float humidityPct() const { return humidity_pct_; }
+  float temperatureC() const { return dht_valid_ ? temperature_c_ : 0.0f; }
+  float humidityPct() const { return dht_valid_ ? humidity_pct_ : 0.0f; }
 
  private:
   void updateDht(uint32_t now_ms);
-  void updateLedAndBuzzer(uint32_t now_ms, const RadarStateData& radar, bool ir_obstacle);
-  void updateOled(uint32_t now_ms, const char* status_label, const RadarStateData& radar,
-                  bool ir_obstacle);
+  void updateLedAndBuzzer(uint32_t now_ms, const UiStatusSnapshot& status);
+  void updateOled(uint32_t now_ms, const UiStatusSnapshot& status);
 
   Adafruit_SSD1306 display_;
   DHT dht_;
@@ -55,8 +64,8 @@ class UiPeripherals {
 
   uint32_t last_oled_ms_ = 0;
   uint32_t last_dht_ms_ = 0;
-  float temperature_c_ = NAN;
-  float humidity_pct_ = NAN;
+  float temperature_c_ = 0.0f;
+  float humidity_pct_ = 0.0f;
   bool dht_valid_ = false;
 };
 
