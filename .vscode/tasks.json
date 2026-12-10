@@ -1,0 +1,188 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "ESP32: Installa / Flasha su ESP (scegli progetto)",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/esp_flash.sh",
+            "args": [
+                "${input:espProject}",
+                "${input:espAction}"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "ESP32: Menu Interattivo (Progetto + Porta)",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/esp_flash.sh",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "ESP32 Motor (ESP32-S): Upload + Monitor",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/esp_flash.sh",
+            "args": [
+                "firmware_esp32_motor",
+                "upload-monitor"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "ESP32 Sensor (XIAO ESP32C3): Upload + Monitor",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/esp_flash.sh",
+            "args": [
+                "firmware_esp32_sensor",
+                "upload-monitor"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "ESP32: Lista Porte Seriali Connesse",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/esp_flash.sh",
+            "args": [
+                "ports"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "ROS 2: Starter (Menu Interattivo)",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/ros2_starter.sh",
+            "args": [
+                "menu"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "ROS 2: Avvia Simulazione Scripted + RViz2",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/ros2_starter.sh",
+            "args": [
+                "sim-scripted"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "ROS 2: Avvia Simulazione Interactive + RViz2",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/ros2_starter.sh",
+            "args": [
+                "sim-interactive"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "ROS 2: Compila ros2_ws + Pytest",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/ros2_starter.sh",
+            "args": [
+                "build-test"
+            ],
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "espProject",
+            "type": "pickString",
+            "description": "Seleziona il progetto ESP32",
+            "options": [
+                {
+                    "label": "firmware_esp32_motor — ESP32-S 38-pin (Motori + OLED + DHT11 + MR24HPC1)",
+                    "value": "firmware_esp32_motor"
+                },
+                {
+                    "label": "firmware_esp32_sensor — Seeed XIAO ESP32C3 (Radar R24BBD1 / MR24BSD1)",
+                    "value": "firmware_esp32_sensor"
+                }
+            ]
+        },
+        {
+            "id": "espAction",
+            "type": "pickString",
+            "description": "Seleziona l'azione da eseguire sulla ESP32",
+            "options": [
+                {
+                    "label": "Upload + Monitor (Compila, flasha e apri monitor seriale)",
+                    "value": "upload-monitor"
+                },
+                {
+                    "label": "Upload (Compila e installa sulla ESP32)",
+                    "value": "upload"
+                },
+                {
+                    "label": "Build (Solo compilazione)",
+                    "value": "build"
+                },
+                {
+                    "label": "Monitor (Solo monitor seriale 115200 baud)",
+                    "value": "monitor"
+                },
+                {
+                    "label": "Clean (Pulisci build)",
+                    "value": "clean"
+                }
+            ]
+        }
+    ]
+}

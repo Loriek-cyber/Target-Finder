@@ -1,0 +1,25 @@
+{
+    "folders": [
+        {
+            "name": "Tesi (Root)",
+            "path": "."
+        },
+        {
+            "name": "ESP32 Motor (ESP32-S)",
+            "path": "firmware_esp32_motor"
+        },
+        {
+            "name": "ESP32 Sensor (XIAO C3)",
+            "path": "firmware_esp32_sensor"
+        },
+        {
+            "name": "ROS 2 Workspace",
+            "path": "ros2_ws"
+        }
+    ],
+    "settings": {
+        "platformio-ide.autoOpenPlatformIOHome": false,
+        "platformio-ide.useBuiltinPIOCore": false,
+        "platformio-ide.customPATH": "/home/loriek/.platformio/penv/bin"
+    }
+}

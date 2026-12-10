@@ -1,0 +1,38 @@
+{
+    "platformio-ide.autoOpenPlatformIOHome": false,
+    "platformio-ide.useBuiltinPIOCore": false,
+    "platformio-ide.customPATH": "/home/loriek/.platformio/penv/bin",
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/ros2_ws/src/smart_guard_pkg"
+    ],
+    "python.testing.pytestEnabled": true,
+    "python.testing.pytestArgs": [
+        "ros2_ws/src/smart_guard_pkg/test"
+    ],
+    "terminal.integrated.defaultProfile.linux": "fish",
+    "terminal.integrated.profiles.linux": {
+        "fish": {
+            "path": "/usr/bin/fish"
+        },
+        "ROS 2 Tesi (fish)": {
+            "path": "/usr/bin/bash",
+            "args": [
+                "-c",
+                "source /home/loriek/Project/Universita/Tesi/scripts/ros2_env.sh && exec /usr/bin/fish -i"
+            ],
+            "icon": "rocket"
+        },
+        "ROS 2 Tesi (bash)": {
+            "path": "/usr/bin/bash",
+            "args": [
+                "-c",
+                "source /home/loriek/Project/Universita/Tesi/scripts/ros2_env.sh && exec /usr/bin/bash -i"
+            ],
+            "icon": "terminal-bash"
+        }
+    },
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/.pytest_cache": true
+    }
+}

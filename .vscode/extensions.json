@@ -1,0 +1,8 @@
+{
+    "recommendations": [
+        "google.google-antigravity",
+        "platformio.platformio-ide",
+        "ms-python.python",
+        "redhat.vscode-yaml"
+    ]
+}
