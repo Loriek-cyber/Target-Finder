@@ -1,0 +1,31 @@
+% ============================================================================
+% chapters/01_introduzione.tex — Capitolo 1: Introduzione
+% ============================================================================
+\chapter{Introduzione}
+\label{chap:introduzione}
+
+\section{Contesto e Motivazione}
+\label{sec:contesto}
+I sistemi robotici autonomi dedicati al monitoraggio ambientale e alla sorveglianza indoor stanno assumendo un ruolo sempre più rilevante in contesti domestici, sanitari e industriali. L'adozione di sensori radar a onde millimetriche (\emph{mmWave}) a 24\,GHz consente di rilevare presenza umana, trend di prossimità, ampiezza del movimento e parametri vitali (frequenza cardiaca e respiratoria) preservando al contempo la privacy degli utenti rispetto ai tradizionali sistemi basati su telecamere~\cite{mr24bsd1}.
+
+\section{Obiettivi della Tesi}
+\label{sec:obiettivi}
+
+\goal{Progettare, implementare e validare un'architettura robotica modulare (\textbf{Smart Guard}) che separi nettamente il livello embedded di acquisizione/attuazione (\hw{ESP32} + \emph{micro-ROS}) dal livello decisionale e di navigazione (\textbf{ROS 2}), garantendo affidabilità, testabilità e manutenibilità.}
+
+Per guidare la ricerca e la validazione sperimentale sono state definite le seguenti domande di ricerca:
+
+\rqbox{1}{Come strutturare la comunicazione tra microcontrollori a risorse limitate e un ecosistema ROS 2 in modo da garantire riconnessione automatica, determinismo nel parsing binario e basso overhead di rete?}
+
+\rqbox{2}{In che misura una separazione architetturale tra parsing embedded e logica FSM su host migliora la verificabilità del sistema mediante test unitari e simulazione?}
+
+\section{Struttura della Tesi}
+\label{sec:struttura}
+Il presente elaborato è organizzato come segue:
+\begin{itemize}
+    \item Il \textbf{Capitolo~\ref{chap:stato_dell_arte}} introduce il background tecnologico su ROS 2, micro-ROS e sensori radar mmWave a 24\,GHz.
+    \item Il \textbf{Capitolo~\ref{chap:metodologia}} illustra la metodologia progettuale e l'architettura distribuita del sistema Smart Guard.
+    \item Il \textbf{Capitolo~\ref{chap:implementazione}} descrive nel dettaglio l'implementazione dei firmware \hw{ESP32} e del workspace ROS 2.
+    \item Il \textbf{Capitolo~\ref{chap:sperimentazione}} presenta la metodologia di testing, gli scenari di simulazione e i risultati sperimentali.
+    \item Il \textbf{Capitolo~\ref{chap:conclusioni}} trae le conclusioni del lavoro e delinea i possibili sviluppi futuri.
+\end{itemize}

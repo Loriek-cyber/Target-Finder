@@ -1,0 +1,56 @@
+% ============================================================================
+% frontmatter/frontespizio.tex — Frontespizio ufficiale Università di Salerno
+% ============================================================================
+\begin{titlepage}
+    \begin{center}
+        \includegraphics[width=0.22\textwidth]{logo-unisa}\par
+        \vspace{0.5cm}
+
+        {\Large \textsc{\ThesisUniversity}}\par
+        \vspace{0.25cm}
+        {\large \ThesisDepartment}\par
+        \vspace{0.2cm}
+        {\large \ThesisDegree}\par
+
+        \vspace{1.2cm}
+        {\color{UnisaRule}\rule{\textwidth}{0.8pt}}\par
+        \vspace{0.8cm}
+
+        {\large \textsc{\ThesisType}}\par
+        \vspace{1.2cm}
+
+        {\LARGE \bfseries \color{UnisaNavy} \ThesisTitle}\par
+        \ifdefempty{\ThesisSubtitle}{}{%
+            \vspace{0.4cm}
+            {\large \itshape \ThesisSubtitle}\par
+        }
+
+        \vfill
+
+        \begin{minipage}[t]{0.46\textwidth}
+            \begin{flushleft}
+                {\normalsize \textsc{Relatore}}\par\smallskip
+                {\large \bfseries \ThesisSupervisor}\par
+                \ifdefempty{\ThesisCoSupervisor}{}{%
+                    \vspace{0.4cm}
+                    {\normalsize \textsc{Correlatore}}\par\smallskip
+                    {\large \ThesisCoSupervisor}\par
+                }
+            \end{flushleft}
+        \end{minipage}%
+        \hfill
+        \begin{minipage}[t]{0.46\textwidth}
+            \begin{flushright}
+                {\normalsize \textsc{Candidato}}\par\smallskip
+                {\large \bfseries \ThesisAuthor}\par
+                \vspace{0.15cm}
+                {\normalsize Matricola: \ThesisMatricola}\par
+            \end{flushright}
+        \end{minipage}
+
+        \vspace{1.6cm}
+        {\color{UnisaRule}\rule{\textwidth}{0.8pt}}\par
+        \vspace{0.4cm}
+        {\normalsize Anno Accademico \ThesisAcademicYear}
+    \end{center}
+\end{titlepage}

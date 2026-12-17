@@ -1,0 +1,45 @@
+% ============================================================================
+% chapters/03_metodologia.tex — Capitolo 3: Metodologia e Architettura
+% ============================================================================
+\chapter{Metodologia e Architettura del Sistema}
+\label{chap:metodologia}
+
+\section{Principi Metodologici}
+\label{sec:principi_metodologici}
+La metodologia adottata segue un approccio rigoroso basato su quattro pilastri distinti:
+\begin{enumerate}
+    \item \textbf{Separazione delle responsabilità (\emph{Separation of Concerns})}: i nodi embedded svolgono esclusivamente acquisizione/parsing (\pkg{firmware\_esp32\_sensor}) e attuazione (\pkg{firmware\_esp32\_motor}), delegando tutta la logica di alto livello all'host ROS 2 (\pkg{smart\_guard\_pkg}).
+    \item \textbf{Indipendenza dall'hardware per la logica core}: il parser binario del radar è scritto in C++17 puro privo di dipendenze Arduino, risultando compilabile e verificabile direttamente su host Linux.
+    \item \textbf{Contratti tipizzati condivisi}: i messaggi personalizzati (\pkg{guard\_interfaces}) definiscono un'interfaccia esplicita e versionata tra firmware e nodi ROS 2.
+    \item \textbf{Validazione incrementale}: test unitari del parser e della FSM, simulazione (\node{radar\_simulator\_node} + RViz2) e verifica su hardware reale.
+\end{enumerate}
+
+\section{Architettura Distribuita}
+\label{sec:architettura}
+La Figura~\ref{fig:architettura_sistema} mostra l'architettura complessiva del sistema Smart Guard e i flussi di comunicazione tra i livelli.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        node distance=1.4cm and 1.8cm,
+        box/.style={
+            rectangle, draw=UnisaNavy, fill=UnisaLightBg,
+            thick, rounded corners=3pt, align=center,
+            minimum width=3.6cm, minimum height=1.2cm, font=\small\sffamily
+        },
+        arrow/.style={-{Latex[length=2.5mm]}, thick, color=UnisaAccent}
+    ]
+        \node[box] (radar) {\textbf{Radar mmWave}\\R24BBD1 / MR24BSD1};
+        \node[box, right=of radar] (esp_s) {\textbf{ESP32 Sensor}\\XIAO ESP32-C3\\\footnotesize \node{esp32\_sensor\_node}};
+        \node[box, below=1.6cm of esp_s] (agent) {\textbf{micro-ROS Agent}\\Wi-Fi UDP :8888};
+        \node[box, right=of agent] (guard) {\textbf{ROS 2 Host}\\\node{smart\_guard\_node}\\FSM \& Tracking};
+        \node[box, below=1.6cm of agent] (esp_m) {\textbf{ESP32 Motor}\\ESP32-S\\Controllo Motori};
+
+        \draw[arrow] (radar) -- node[above, font=\scriptsize\ttfamily]{UART 9600} (esp_s);
+        \draw[arrow] (esp_s) -- node[right, font=\scriptsize\ttfamily]{/mmwave/state} (agent);
+        \draw[arrow] (agent) -- node[above, font=\scriptsize\ttfamily]{DDS} (guard);
+        \draw[arrow] (guard) |- node[near end, above, font=\scriptsize\ttfamily]{cmd\_vel} (esp_m);
+    \end{tikzpicture}
+    \caption{Architettura distribuita del sistema Smart Guard con separazione tra livello embedded e livello decisionale ROS 2.}
+    \label{fig:architettura_sistema}
+\end{figure}

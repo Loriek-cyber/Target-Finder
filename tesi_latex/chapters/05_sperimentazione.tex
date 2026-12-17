@@ -1,0 +1,22 @@
+% ============================================================================
+% chapters/05_sperimentazione.tex — Capitolo 5: Valutazione Sperimentale
+% ============================================================================
+\chapter{Valutazione Sperimentale e Risultati}
+\label{chap:sperimentazione}
+
+\section{Setup Sperimentale e Metodologia di Test}
+\label{sec:setup_sperimentale}
+La validazione è articolata su tre livelli distinti:
+\begin{enumerate}
+    \item \textbf{Unit test del parser C++17}: compilazione su host Linux con \code{g++ -std=c++17 -Wall -Wextra -Werror} per verificare decodifica frame e controllo CRC.
+    \item \textbf{Test automatizzati ROS 2}: suite \code{pytest} sul pacchetto \pkg{smart\_guard\_pkg}.
+    \item \textbf{Simulazione end-to-end}: esecuzione di \node{radar\_simulator\_node} (modalità \code{scripted} e \code{interactive}) con visualizzazione in \code{RViz2}.
+\end{enumerate}
+
+\section{Analisi dei Risultati}
+\label{sec:risultati}
+\todo{Inserire metriche di latenza, tasso di frame validi/errori CRC, accuratezza della FSM e grafici comparativi.}
+
+\rqanswer{1}{\todo{Sintetizzare la risposta alla RQ1 sulla base delle misure raccolte.}}
+
+\rqanswer{2}{\todo{Sintetizzare la risposta alla RQ2 sulla base della copertura dei test e delle simulazioni.}}

@@ -1,0 +1,37 @@
+% ============================================================================
+% chapters/04_implementazione.tex — Capitolo 4: Implementazione
+% ============================================================================
+\chapter{Implementazione}
+\label{chap:implementazione}
+
+\section{Nodo Sensore Embedded (\pkg{firmware\_esp32\_sensor})}
+\label{sec:impl_sensor}
+Il nodo sensore è eseguito su \hw{Seeed Studio XIAO ESP32-C3} e integra una macchina a stati di riconnessione automatica verso il \emph{micro-ROS Agent} (\code{WAITING\_AGENT} $\rightarrow$ \code{AGENT\_AVAILABLE} $\rightarrow$ \code{AGENT\_CONNECTED} $\rightarrow$ \code{AGENT\_DISCONNECTED}).
+
+I dati estratti dal flusso UART del radar vengono pubblicati a 10\,Hz sul topic \topic{/mmwave/state} tramite il messaggio \code{guard\_interfaces/msg/HumanRadarState}. La Tabella~\ref{tab:cablaggio_sensor} riassume il cablaggio hardware tra microcontrollore e radar.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Cablaggio hardware tra Seeed Studio XIAO ESP32-C3 e sensore radar R24BBD1.}
+    \label{tab:cablaggio_sensor}
+    \begin{tabular}{llll}
+        \toprule
+        \textbf{XIAO ESP32-C3} & \textbf{GPIO} & \textbf{Pin Radar} & \textbf{Funzione} \\
+        \midrule
+        \code{5V}  & --           & \code{5V}  & Alimentazione radar \\
+        \code{GND} & --           & \code{GND} & Massa comune \\
+        \code{D6}  & \code{GPIO21} & \code{RX}  & UART1 TX (9600 bps, 8N1) \\
+        \code{D7}  & \code{GPIO20} & \code{TX}  & UART1 RX (9600 bps, 8N1) \\
+        \code{D9}  & \code{GPIO9}  & \code{S1}  & Ingresso digitale opzionale \\
+        \code{D8}  & \code{GPIO8}  & \code{S2}  & Ingresso digitale opzionale \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Nodo Attuazione Motori (\pkg{firmware\_esp32\_motor})}
+\label{sec:impl_motor}
+\todo{Descrivere il firmware di controllo motori su ESP32-S, la cinematica differenziale e i meccanismi di sicurezza (watchdog).}
+
+\section{Workspace ROS 2 (\pkg{smart\_guard\_pkg})}
+\label{sec:impl_ros2}
+\todo{Descrivere i nodi ROS 2, i file di configurazione YAML, i parametri della FSM e la visualizzazione in RViz2.}

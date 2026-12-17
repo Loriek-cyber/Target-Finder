@@ -1,0 +1,100 @@
+% ============================================================================
+% config/packages.tex — Gestione centralizzata dei pacchetti
+% Compatibile sia con TeX Live minimale (locale) sia con TeX Live completo / Overleaf.
+% ============================================================================
+
+% --- Codifica e Font ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\IfFileExists{pplr8t.tfm}{%
+    \usepackage{mathpazo}%
+    \usepackage[scaled=.95]{helvet}%
+    \usepackage{courier}%
+}{}
+
+% --- Lingua Italiana (babel se disponibile, fallback manuale altrimenti) ---
+\IfFileExists{babel.sty}{%
+    \usepackage[italian]{babel}%
+}{%
+    \renewcommand{\contentsname}{Indice}%
+    \renewcommand{\listfigurename}{Elenco delle figure}%
+    \renewcommand{\listtablename}{Elenco delle tabelle}%
+    \renewcommand{\chaptername}{Capitolo}%
+    \renewcommand{\appendixname}{Appendice}%
+    \renewcommand{\bibname}{Bibliografia}%
+    \renewcommand{\figurename}{Figura}%
+    \renewcommand{\tablename}{Tabella}%
+}
+
+% --- PDF/A-2b (richiesto da UniSA / ESSE3; attivo se pdfx è installato) ---
+\IfFileExists{pdfx.sty}{%
+    \usepackage[a-2b,mathxmp]{pdfx}[2018/12/22]%
+    \hypersetup{%
+        colorlinks=true,%
+        citecolor=black,%
+        filecolor=black,%
+        linkcolor=black,%
+        urlcolor=black,%
+        pdfstartview={}%
+    }%
+}{%
+    \usepackage[colorlinks=true,citecolor=black,filecolor=black,linkcolor=black,urlcolor=black]{hyperref}%
+    \hypersetup{%
+        pdftitle={\ThesisTitle},%
+        pdfauthor={\ThesisAuthor},%
+        pdfsubject={\ThesisSubject},%
+        pdfkeywords={\ThesisKeywords}%
+    }%
+}
+
+% --- Layout, Spaziatura, Colori ---
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{etoolbox}
+\usepackage{placeins}
+\usepackage{url}
+
+% --- Tipografia opzionale (attiva su Overleaf / TeX Live completo) ---
+\IfFileExists{microtype.sty}{\usepackage{microtype}}{}
+\IfFileExists{indentfirst.sty}{\usepackage{indentfirst}}{}
+\IfFileExists{fancyhdr.sty}{\usepackage{fancyhdr}}{}
+
+% --- Matematica ---
+\IfFileExists{amsmath.sty}{\usepackage{amsmath}}{}
+\usepackage{amssymb}
+\IfFileExists{amsthm.sty}{\usepackage{amsthm}}{}
+
+% --- Grafica e Diagrammi ---
+\usepackage{graphicx}
+\graphicspath{{assets/logos/}{assets/figures/}}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+
+% --- Tabelle ---
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\IfFileExists{booktabs.sty}{%
+    \usepackage{booktabs}%
+}{%
+    \newcommand{\toprule}{\hline\hline}%
+    \newcommand{\midrule}{\hline}%
+    \newcommand{\bottomrule}{\hline\hline}%
+}
+\IfFileExists{multirow.sty}{\usepackage{multirow}}{}
+\IfFileExists{caption.sty}{%
+    \usepackage[font=small,format=hang,labelfont={sf,bf}]{caption}%
+}{}
+
+% --- Listati di codice ---
+\IfFileExists{listings.sty}{%
+    \usepackage{listings}%
+}{}
+
+% --- Icone ---
+\IfFileExists{l3keys2e.sty}{%
+    \IfFileExists{fontawesome5.sty}{\usepackage{fontawesome5}}{}%
+}{}

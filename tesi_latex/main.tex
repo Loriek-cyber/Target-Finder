@@ -1,0 +1,77 @@
+% ============================================================================
+% main.tex — Entry point principale della Tesi di Laurea (UniSA)
+% Autore: Arjel Buzi
+% ============================================================================
+
+% Metadati XMP per la generazione di PDF/A-2b (richiesto da UniSA / ESSE3)
+\begin{filecontents*}[overwrite]{\jobname.xmpdata}
+\Title{Smart Guard: Sistema Robotico Autonomo con Radar mmWave 24 GHz e Architettura ROS 2 / micro-ROS}
+\Author{Arjel Buzi}
+\Language{it}
+\Subject{Tesi di Laurea - Universita degli Studi di Salerno}
+\Keywords{ROS 2\sep micro-ROS\sep ESP32\sep Radar mmWave\sep Robotica Autonoma}
+\end{filecontents*}
+
+\documentclass[a4paper,12pt,oneside,openright]{book}
+
+% --- Configurazione modulare ---
+\input{config/metadata}
+\input{config/packages}
+\input{config/layout}
+\input{config/macros}
+
+% ============================================================================
+% DOCUMENTO
+% ============================================================================
+\begin{document}
+
+% --- Parti preliminari (senza numerazione) ---
+\include{frontmatter/frontespizio}
+\include{frontmatter/dedica}
+\include{frontmatter/abstract}
+
+% --- Frontmatter (numerazione romana) ---
+\frontmatter
+\include{frontmatter/indici}
+\include{backmatter/acronimi}
+
+% --- Corpo della tesi (numerazione araba) ---
+\mainmatter
+\include{chapters/01_introduzione}
+\include{chapters/02_stato_dell_arte}
+\include{chapters/03_metodologia}
+\include{chapters/04_implementazione}
+\include{chapters/05_sperimentazione}
+\include{chapters/06_conclusioni}
+
+% --- Appendici ---
+\appendix
+\include{appendices/appendice_a}
+
+% --- Backmatter ---
+\backmatter
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\IfFileExists{IEEEtran.bst}{%
+    \bibliographystyle{IEEEtran}%
+    \bibliography{bibliography/references}%
+}{%
+    \begin{thebibliography}{9}
+        \bibitem{ros2}
+        S. Macenski, T. Foote, B. Gerkey, C. Lalancette, and W. Woodall,
+        ``Robot Operating System 2: Design, architecture, and uses in the wild,''
+        \emph{Science Robotics}, vol. 7, no. 66, 2022.
+
+        \bibitem{microros}
+        K. Belsare, A. C. Rodriguez, P. G. S\'anchez, J. Hierro, T. Ko\l{}con, R. Lange, I. L\"utkebohle, A. Malki, J. M. L\'opez, and A. Nordmann,
+        ``Micro-ROS,'' in \emph{Robot Operating System (ROS): The Complete Reference (Volume 7)}, Springer, 2023.
+
+        \bibitem{mr24bsd1}
+        Seeed Studio, \emph{MR24BSD1 / R24BBD1 24\,GHz mmWave Radar Sensor User Manual}, Technical Documentation.
+    \end{thebibliography}
+}
+
+\include{backmatter/ringraziamenti}
+
+\end{document}

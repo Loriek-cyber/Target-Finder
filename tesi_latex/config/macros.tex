@@ -1,0 +1,53 @@
+% ============================================================================
+% config/macros.tex — Macro riutilizzabili e box metodologici
+% ============================================================================
+
+% --- Box metodologici (ispirati al template SeSa Lab UniSA) ---
+\newcommand{\methodologybox}[2]{%
+    \par\medskip
+    \noindent\fcolorbox{UnisaAccent}{UnisaLightBg}{%
+        \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+            \textbf{\color{UnisaNavy}#1}\par\smallskip
+            #2
+        }%
+    }%
+    \par\medskip
+}
+
+\newcommand{\goal}[1]{%
+    \methodologybox{Obiettivo della Tesi}{#1}%
+}
+
+\newcommand{\rqbox}[2]{%
+    \methodologybox{Research Question RQ\textsubscript{#1}}{\emph{#2}}%
+}
+
+\newcommand{\rqanswer}[2]{%
+    \methodologybox{Risposta a RQ\textsubscript{#1}}{#2}%
+}
+
+\newcommand{\finding}[2]{%
+    \methodologybox{Risultato Principale #1}{#2}%
+}
+
+% --- Annotazioni di lavoro (da rimuovere prima della consegna finale) ---
+\newcommand{\todo}[1]{%
+    \textcolor{red}{\textbf{[TODO: #1]}}%
+}
+\newcommand{\needcite}{%
+    \textcolor{red}{\textbf{[Citazione necessaria]}}%
+}
+
+% --- Formattazione semantica per software, hardware e protocolli ---
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\topic}[1]{\texttt{#1}}
+\newcommand{\node}[1]{\texttt{#1}}
+\newcommand{\pkg}[1]{\texttt{#1}}
+\newcommand{\hw}[1]{\textsf{#1}}
+
+% --- Citazione fuori corpo ---
+\newenvironment{citazione}{%
+    \begin{quotation}\small\itshape
+}{%
+    \end{quotation}
+}

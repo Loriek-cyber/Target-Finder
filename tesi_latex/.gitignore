@@ -1,0 +1,18 @@
+# File ausiliari LaTeX
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
+*.xmpdata
+*.xmpi
+pdfa.xmpi
+
+# Output compilato (rimuovi questa riga se vuoi tracciare main.pdf in git)
+main.pdf

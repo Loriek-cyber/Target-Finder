@@ -1,0 +1,103 @@
+% ============================================================================
+% config/layout.tex — Impaginazione conforme alle linee guida UniSA
+% ============================================================================
+
+% --- Margini A4 con binding offset per rilegatura ---
+\geometry{
+    a4paper,
+    top=3.0cm,
+    bottom=2.5cm,
+    left=2.5cm,
+    right=2.5cm,
+    bindingoffset=10mm
+}
+
+% --- Interlinea 1.5 (standard tesi UniSA) ---
+\onehalfspacing
+\frenchspacing
+
+% --- Palette colori istituzionale (sobria per stampa accademica) ---
+\definecolor{UnisaNavy}{HTML}{1B365D}
+\definecolor{UnisaAccent}{HTML}{2C5282}
+\definecolor{UnisaLightBg}{HTML}{F4F7FA}
+\definecolor{UnisaGray}{HTML}{555555}
+\definecolor{UnisaRule}{HTML}{CBD5E0}
+
+% --- Stile dei capitoli e delle sezioni (pulito e distintivo) ---
+\titleformat{\chapter}[display]
+    {\normalfont\sffamily\bfseries\color{UnisaNavy}}
+    {\filleft\Large\MakeUppercase{\chaptername}\ \thechapter}
+    {6pt}
+    {\Huge\filleft}
+    [\vspace{6pt}{\color{UnisaRule}\titlerule[1pt]}]
+
+\titlespacing*{\chapter}{0pt}{-10pt}{24pt}
+
+\titleformat{\section}
+    {\normalfont\sffamily\Large\bfseries\color{UnisaNavy}}
+    {\thesection}{0.8em}{}
+
+\titleformat{\subsection}
+    {\normalfont\sffamily\large\bfseries\color{UnisaAccent}}
+    {\thesubsection}{0.8em}{}
+
+% --- Intestazioni e piè di pagina ---
+\IfFileExists{fancyhdr.sty}{%
+    \pagestyle{fancy}%
+    \fancyhf{}%
+    \fancyhead[R]{\nouppercase{\small\slshape\color{UnisaGray}\rightmark}}%
+    \fancyfoot[C]{\thepage}%
+    \renewcommand{\headrulewidth}{0.4pt}%
+    \renewcommand{\footrulewidth}{0.0pt}%
+    \renewcommand{\chaptermark}[1]{\markright{\thechapter\ --\ #1}}%
+    \renewcommand{\sectionmark}[1]{\markright{\thesection\ --\ #1}}%
+}{%
+    \pagestyle{headings}%
+}
+
+% --- Pagine bianche pulite con openright ---
+\makeatletter
+\def\cleardoublepage{\clearpage
+    \if@twoside
+        \ifodd\c@page\else
+            \hbox{}\thispagestyle{empty}\newpage
+        \fi
+    \fi
+}
+\makeatother
+
+% --- Ambiente Abstract (non definito di default nella classe book) ---
+\newenvironment{thesisabstract}[1]{%
+    \clearpage
+    \thispagestyle{plain}
+    \vspace*{1.5cm}
+    \begin{center}
+        {\Large\sffamily\bfseries\color{UnisaNavy} #1}
+    \end{center}
+    \vspace{0.8cm}
+    \begin{quote}
+}{%
+    \end{quote}
+    \vfill
+}
+
+% --- Stile dei listati di codice (se listings è disponibile) ---
+\IfFileExists{listings.sty}{%
+    \lstset{
+        basicstyle=\ttfamily\small,
+        backgroundcolor=\color{UnisaLightBg},
+        frame=single,
+        rulecolor=\color{UnisaRule},
+        breaklines=true,
+        numbers=left,
+        numberstyle=\tiny\color{UnisaGray},
+        keywordstyle=\bfseries\color{UnisaNavy},
+        commentstyle=\itshape\color{UnisaGray},
+        stringstyle=\color{UnisaAccent},
+        tabsize=2,
+        captionpos=b
+    }
+}{}
+
+% --- Padding verticale tabelle ---
+\renewcommand{\arraystretch}{1.2}

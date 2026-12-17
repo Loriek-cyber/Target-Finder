@@ -1,0 +1,19 @@
+% ============================================================================
+% chapters/02_stato_dell_arte.tex — Capitolo 2: Stato dell'Arte e Background
+% ============================================================================
+\chapter{Stato dell'Arte e Background Tecnologico}
+\label{chap:stato_dell_arte}
+
+\section{Robot Operating System 2 (ROS 2)}
+\label{sec:ros2}
+ROS 2 rappresenta l'evoluzione industriale del framework ROS, basata sullo standard \emph{Data Distribution Service} (DDS) per la comunicazione distribuita publish/subscribe, il supporto a politiche di \emph{Quality of Service} (QoS) configurabili e l'eliminazione del nodo master centralizzato~\cite{ros2}.
+
+\section{micro-ROS su Microcontrollori ESP32}
+\label{sec:microros}
+\emph{micro-ROS} estende l'ecosistema ROS 2 a microcontrollori \emph{resource-constrained} (come la famiglia \hw{ESP32}), consentendo loro di partecipare nativamente al grafo ROS 2 come nodi tramite un \emph{micro-ROS Agent} su trasporto UDP/Serial~\cite{microros}.
+
+\section{Sensori Radar mmWave 24\,GHz}
+\label{sec:mmwave}
+I sensori radar \hw{R24BBD1 / MR24BSD1} operanti nella banda dei 24\,GHz forniscono su interfaccia UART un flusso binario protetto da checksum CRC contenente stato di presenza, trend di prossimità, ampiezza del movimento corporeo (\code{body\_sign}), frequenza cardiaca (BPM) e frequenza respiratoria (RPM)~\cite{mr24bsd1}.
+
+\todo{Ampliare l'analisi comparativa con soluzioni basate su LiDAR, telecamere RGB-D e sensori PIR.}

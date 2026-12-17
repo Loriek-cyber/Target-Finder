@@ -1,0 +1,15 @@
+% ============================================================================
+% appendices/appendice_a.tex — Appendice A: Configurazioni e Comandi
+% ============================================================================
+\chapter{Configurazioni e Comandi Operativi}
+\label{app:configurazioni}
+
+Questa appendice raccoglie i riferimenti di configurazione principali del sistema Smart Guard.
+
+\section{Servizi ROS 2 Esposti dal Nodo Sensore}
+\begin{itemize}
+    \item \topic{/sensor/get\_status} (\code{std\_srvs/srv/Trigger}): restituisce lo stato online del sensore, presenza, BPM, RPM e contatori frame/CRC.
+    \item \topic{/sensor/reset\_stats} (\code{std\_srvs/srv/Trigger}): azzera lo stato del parser e i contatori diagnostici.
+\end{itemize}
+
+\todo{Aggiungere estratti significativi di \code{smart\_guard\_params.yaml} e \code{platformio.ini}.}

@@ -1,0 +1,18 @@
+% ============================================================================
+% frontmatter/abstract.tex — Sommario (Italiano) e Abstract (Inglese)
+% ============================================================================
+\begin{thesisabstract}{Sommario}
+    Il presente lavoro di tesi propone la progettazione, l'implementazione e la validazione sperimentale di \textbf{Smart Guard}, un sistema robotico autonomo per il monitoraggio e la sorveglianza indoor basato su radar \emph{mmWave} a 24\,GHz e architettura distribuita \textbf{ROS 2 / micro-ROS}.
+
+    L'architettura adotta una netta separazione delle responsabilità: due microcontrollori \hw{ESP32} operano come nodi \emph{thin-client} (uno dedicato all'acquisizione e al parsing binario del sensore radar \hw{R24BBD1/MR24BSD1}, l'altro al controllo motori), mentre la logica decisionale, il tracciamento e la macchina a stati finiti (\emph{FSM}) risiedono su un host ROS 2.
+
+    \todo{Completare il sommario con i risultati quantitativi ottenuti nella fase sperimentale.}
+\end{thesisabstract}
+
+\begin{thesisabstract}{Abstract}
+    This thesis presents the design, implementation, and experimental evaluation of \textbf{Smart Guard}, an autonomous indoor robotic monitoring system leveraging a 24\,GHz \emph{mmWave} radar sensor and a distributed \textbf{ROS 2 / micro-ROS} architecture.
+
+    The proposed methodology enforces a strict separation of concerns across embedded sensing, actuation, and high-level decision-making layers, validated through both unit testing and simulated/real-world ROS 2 scenarios.
+
+    \todo{Complete the English abstract with final experimental metrics.}
+\end{thesisabstract}

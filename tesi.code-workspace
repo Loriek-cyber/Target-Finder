@@ -15,6 +15,10 @@
         {
             "name": "ROS 2 Workspace",
             "path": "ros2_ws"
+        },
+        {
+            "name": "Tesi LaTeX (UniSA)",
+            "path": "tesi_latex"
         }
     ],
     "settings": {
