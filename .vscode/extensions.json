@@ -1,6 +1,7 @@
 {
     "recommendations": [
         "google.google-antigravity",
+        "james-yu.latex-workshop",
         "platformio.platformio-ide",
         "ms-python.python",
         "redhat.vscode-yaml"

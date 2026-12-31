@@ -2,6 +2,43 @@
     "version": "2.0.0",
     "tasks": [
         {
+            "label": "LaTeX: Compila tesi",
+            "type": "shell",
+            "command": "make",
+            "args": [
+                "-C",
+                "${workspaceFolder}/tesi_latex",
+                "all"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "problemMatcher": "$latex"
+        },
+        {
+            "label": "LaTeX: Compilazione rapida",
+            "type": "shell",
+            "command": "make",
+            "args": [
+                "-C",
+                "${workspaceFolder}/tesi_latex",
+                "quick"
+            ],
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "problemMatcher": "$latex"
+        },
+        {
             "label": "ESP32: Installa / Flasha su ESP (scegli progetto)",
             "type": "shell",
             "command": "${workspaceFolder}/scripts/esp_flash.sh",
@@ -9,10 +46,7 @@
                 "${input:espProject}",
                 "${input:espAction}"
             ],
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            },
+            "group": "build",
             "presentation": {
                 "reveal": "always",
                 "panel": "dedicated",
