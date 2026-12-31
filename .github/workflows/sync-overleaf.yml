@@ -1,0 +1,36 @@
+name: Sync Tesi LaTeX to Overleaf
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "tesi_latex/**"
+      - "scripts/sync_overleaf.py"
+      - ".github/workflows/sync-overleaf.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-overleaf
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pyoverleaf
+        run: pip install --no-cache-dir pyoverleaf
+
+      - name: Sync tesi_latex/ to Overleaf
+        env:
+          OVERLEAF_SESSION: ${{ secrets.OVERLEAF_SESSION }}
+          OVERLEAF_PROJECT_ID: "6b240e7a9cf88478241d1600"
+        run: python3 scripts/sync_overleaf.py

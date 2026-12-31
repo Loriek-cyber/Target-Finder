@@ -38,7 +38,7 @@
         pdfstartview={}%
     }%
 }{%
-    \usepackage[colorlinks=true,citecolor=black,filecolor=black,linkcolor=black,urlcolor=black]{hyperref}%
+    \usepackage[colorlinks=true,citecolor=black,filecolor=black,linkcolor=black,urlcolor=black,plainpages=false,pdfpagelabels]{hyperref}%
     \hypersetup{%
         pdftitle={\ThesisTitle},%
         pdfauthor={\ThesisAuthor},%
@@ -74,10 +74,10 @@
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
 
 % --- Tabelle ---
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{longtable}
 \IfFileExists{booktabs.sty}{%
+    \usepackage{array}%
+    \usepackage{tabularx}%
+    \usepackage{longtable}%
     \usepackage{booktabs}%
 }{%
     \newcommand{\toprule}{\hline\hline}%

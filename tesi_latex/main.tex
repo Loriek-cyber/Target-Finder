@@ -5,11 +5,11 @@
 
 % Metadati XMP per la generazione di PDF/A-2b (richiesto da UniSA / ESSE3)
 \begin{filecontents*}[overwrite]{\jobname.xmpdata}
-\Title{Smart Guard: Sistema Robotico Autonomo con Radar mmWave 24 GHz e Architettura ROS 2 / micro-ROS}
+\Title{Titolo della Tesi}
 \Author{Arjel Buzi}
 \Language{it}
 \Subject{Tesi di Laurea - Universita degli Studi di Salerno}
-\Keywords{ROS 2\sep micro-ROS\sep ESP32\sep Radar mmWave\sep Robotica Autonoma}
+\Keywords{Tesi di Laurea\sep Universita degli Studi di Salerno}
 \end{filecontents*}
 
 \documentclass[a4paper,12pt,oneside,openright]{book}
@@ -26,6 +26,7 @@
 \begin{document}
 
 % --- Parti preliminari (senza numerazione) ---
+\pagenumbering{Alph}
 \include{frontmatter/frontespizio}
 \include{frontmatter/dedica}
 \include{frontmatter/abstract}
@@ -50,27 +51,12 @@
 
 % --- Backmatter ---
 \backmatter
-\cleardoublepage
-\phantomsection
-\addcontentsline{toc}{chapter}{\bibname}
-\IfFileExists{IEEEtran.bst}{%
-    \bibliographystyle{IEEEtran}%
-    \bibliography{bibliography/references}%
-}{%
-    \begin{thebibliography}{9}
-        \bibitem{ros2}
-        S. Macenski, T. Foote, B. Gerkey, C. Lalancette, and W. Woodall,
-        ``Robot Operating System 2: Design, architecture, and uses in the wild,''
-        \emph{Science Robotics}, vol. 7, no. 66, 2022.
-
-        \bibitem{microros}
-        K. Belsare, A. C. Rodriguez, P. G. S\'anchez, J. Hierro, T. Ko\l{}con, R. Lange, I. L\"utkebohle, A. Malki, J. M. L\'opez, and A. Nordmann,
-        ``Micro-ROS,'' in \emph{Robot Operating System (ROS): The Complete Reference (Volume 7)}, Springer, 2023.
-
-        \bibitem{mr24bsd1}
-        Seeed Studio, \emph{MR24BSD1 / R24BBD1 24\,GHz mmWave Radar Sensor User Manual}, Technical Documentation.
-    \end{thebibliography}
-}
+% Decommentare quando vengono aggiunte citazioni in bibliography/references.bib:
+% \cleardoublepage
+% \phantomsection
+% \addcontentsline{toc}{chapter}{\bibname}
+% \bibliographystyle{IEEEtran}
+% \bibliography{bibliography/references}
 
 \include{backmatter/ringraziamenti}
 
